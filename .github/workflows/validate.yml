@@ -18,3 +18,7 @@ jobs:
         run: python -m json.tool products.json > /dev/null
       - name: Check required storefront files
         run: test -s index.html && test -s CNAME
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run catalog tests
+        run: python -m unittest discover -s tests -v

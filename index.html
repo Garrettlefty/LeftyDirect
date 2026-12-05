@@ -126,6 +126,7 @@
   }
 
   /* ---------- product grid ---------- */
+  .catalog-disclosure{margin:0 0 14px;color:var(--fairway);font-size:0.9rem;}
   #result-count{font-family:var(--mono);font-size:0.82rem;color:var(--fairway-light);margin:0 0 22px;}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:22px;}
   .card{
@@ -286,6 +287,7 @@
 <section id="shop">
   <div class="wrap">
     <p id="result-count" role="status">Loading club listings…</p>
+    <p class="catalog-disclosure" id="amazon-disclosure" hidden><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
     <div class="grid" id="productGrid"></div>
   </div>
 </section>
@@ -446,7 +448,7 @@
           <h3 class="card-title">${escapeHtml(p.brand + ' ' + p.name)}</h3>
           <div class="card-specs">${formatSpecs(p)}</div>
           <div class="card-foot">
-            <span class="retailer">At ${escapeHtml(p.retailer)}</span>
+            <span class="retailer">At ${escapeHtml(p.retailer)} · <strong>Paid link</strong></span>
             <a class="card-buy" href="${escapeHtml(p.affiliate_url)}" target="_blank" rel="nofollow sponsored noopener"
               aria-label="${escapeHtml('Check price for ' + p.brand + ' ' + p.name + ' at ' + p.retailer)}">Check price →</a>
           </div>
@@ -459,6 +461,10 @@
   function updateStats(){
     document.getElementById('stat-count').textContent = ALL_PRODUCTS.length;
     document.getElementById('stat-retailers').textContent = new Set(ALL_PRODUCTS.map(p=>p.retailer)).size;
+    document.getElementById('amazon-disclosure').hidden = !ALL_PRODUCTS.some(p => {
+      const host = new URL(p.affiliate_url).hostname;
+      return host === 'amzn.to' || host === 'a.co' || host === 'amazon.com' || host.endsWith('.amazon.com');
+    });
   }
 
   function wireControls(){

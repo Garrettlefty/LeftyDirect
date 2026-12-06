@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LeftyDirect — Golf clubs for left-handed golfers, only</title>
-<meta name="description" content="Every club on this site is left-handed. Pulled daily from trusted retailers and verified before it's listed.">
+<meta name="description" content="Browse listings for left-handed golf clubs. Check the retailer for current pricing, availability, and club configuration.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,680&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -126,6 +126,7 @@
   }
 
   /* ---------- product grid ---------- */
+  .catalog-disclosure{margin:0 0 14px;color:var(--fairway);font-size:0.9rem;}
   #result-count{font-family:var(--mono);font-size:0.82rem;color:var(--fairway-light);margin:0 0 22px;}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:22px;}
   .card{
@@ -145,13 +146,11 @@
     background:var(--fairway);color:var(--chalk);padding:4px 9px;border-radius:999px;
     display:flex;align-items:center;gap:5px;
   }
-  .badge svg{width:10px;height:10px;color:var(--gold);}
   .card-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1;}
   .card-cat{font-family:var(--mono);font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--persimmon);}
   .card-title{font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.3;margin:0;}
   .card-specs{font-family:var(--mono);font-size:0.76rem;color:var(--fairway-light);line-height:1.5;}
   .card-foot{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;}
-  .price{font-family:var(--display);font-weight:600;font-size:1.15rem;}
   .retailer{font-size:0.72rem;color:var(--fairway-light);display:block;margin-top:2px;}
   .card-buy{
     font-family:var(--body);font-size:0.82rem;font-weight:600;padding:9px 14px;border-radius:999px;
@@ -183,7 +182,6 @@
   .foot-col a{display:block;font-size:0.85rem;color:var(--fairway-pale);text-decoration:none;margin-bottom:7px;}
   .foot-col a:hover{color:var(--chalk);}
   .fine-print{font-size:0.76rem;line-height:1.7;color:rgba(247,243,232,0.55);max-width:78ch;}
-  .fine-print span#last-updated{color:var(--gold);font-family:var(--mono);}
 
   @media (max-width:880px){
     .hero-grid{grid-template-columns:1fr;}
@@ -229,15 +227,15 @@
     <div>
       <div class="eyebrow">Built for the 10%</div>
       <h1>Stop scrolling past clubs<br>you can't even <em>swing</em>.</h1>
-      <p class="lead">LeftyDirect only lists left-handed golf clubs — pulled daily from trusted retailers and verified before they're ever shown to you. No filters. No guessing. No righty drivers sneaking into your search.</p>
+      <p class="lead">Browse golf clubs listed as left-handed in one place. Confirm the exact configuration, price, and availability with the retailer before you buy.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#shop">Shop left-handed clubs</a>
-        <a class="btn btn-ghost" href="#how">How the automation works</a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
       </div>
       <div class="scorecard">
-        <div><span class="num" id="stat-count">—</span><span class="lbl">Verified clubs</span></div>
-        <div><span class="num" id="stat-retailers">—</span><span class="lbl">Retail partners</span></div>
-        <div><span class="num">100%</span><span class="lbl">Left-handed</span></div>
+        <div><span class="num" id="stat-count">—</span><span class="lbl">Clubs listed</span></div>
+        <div><span class="num" id="stat-retailers">—</span><span class="lbl">Retailers listed</span></div>
+        <div><span class="num">LH</span><span class="lbl">Left-handed focus</span></div>
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -257,7 +255,7 @@
         <circle cx="70" cy="70" r="64" fill="none" stroke="#B6952F" stroke-width="1" stroke-dasharray="1 5"/>
         <circle cx="70" cy="70" r="52" fill="none" stroke="#B6952F" stroke-width="1.2"/>
         <text font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#F7F3E8" letter-spacing="2">
-          <textPath href="#stampCircle" startOffset="2%">VERIFIED LEFT-HANDED · VERIFIED LEFT-HANDED ·</textPath>
+          <textPath href="#stampCircle" startOffset="2%">BUILT FOR LEFTIES · BUILT FOR LEFTIES ·</textPath>
         </text>
         <text x="70" y="78" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="30" fill="#F7F3E8">L</text>
       </svg>
@@ -280,8 +278,7 @@
       <input class="search-box" id="searchBox" type="search" placeholder="Search brand or model…" aria-label="Search clubs">
       <select class="sort" id="sortSelect" aria-label="Sort clubs">
         <option value="newest">Newest first</option>
-        <option value="price-asc">Price: low to high</option>
-        <option value="price-desc">Price: high to low</option>
+        <option value="brand-asc">Brand: A to Z</option>
       </select>
     </div>
   </div>
@@ -289,7 +286,8 @@
 
 <section id="shop">
   <div class="wrap">
-    <p id="result-count"></p>
+    <p id="result-count" role="status">Loading club listings…</p>
+    <p class="catalog-disclosure" id="amazon-disclosure" hidden><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
     <div class="grid" id="productGrid"></div>
   </div>
 </section>
@@ -298,29 +296,29 @@
   <div class="wrap">
     <div class="section-head">
       <div>
-        <h2>What happens after you click "Buy"</h2>
-        <p class="section-sub">LeftyDirect doesn't hold inventory or ship anything. It's a storefront that points you to the retailer that actually has the club.</p>
+        <h2>How LeftyDirect works</h2>
+        <p class="section-sub">LeftyDirect doesn't hold inventory or ship anything. We point you to retailers so you can confirm your options before you buy.</p>
       </div>
     </div>
     <div class="steps">
       <div class="step">
         <div class="step-num">01 / Find</div>
         <h3>You find a club here</h3>
-        <p>Every listing is pulled from a retailer's live feed and checked for an explicit left-hand designation before it's shown.</p>
+        <p>Browse listings marked left-handed in our catalog. Confirm the exact variant and specifications on the retailer’s product page.</p>
       </div>
       <div class="step">
         <div class="step-num">02 / Redirect</div>
         <h3>You check out with the retailer</h3>
-        <p>Clicking "View at [retailer]" sends you to their site with your cart, payment, and shipping handled entirely by them.</p>
+        <p>Click “Check price” to open the retailer’s listing. Checkout, payment, and shipping are handled by the retailer.</p>
       </div>
       <div class="step">
         <div class="step-num">03 / Commission</div>
-        <h3>LeftyDirect earns a referral fee</h3>
-        <p>The retailer pays LeftyDirect a small commission for the referral. Your price doesn't change either way.</p>
+        <h3>LeftyDirect may earn a referral fee</h3>
+        <p>We may earn a commission on qualifying purchases through our links, at no additional cost to you.</p>
       </div>
     </div>
     <p class="disclosure-note">
-      <strong>Affiliate disclosure:</strong> LeftyDirect participates in affiliate programs including the Amazon Associates Program and eBay Partner Network. As an affiliate, we earn from qualifying purchases made through links on this site, at no additional cost to you. Product data, availability, and pricing are supplied by each retailer and can change after our last sync — always confirm details on the retailer's site before buying.
+      <strong>Affiliate disclosure:</strong> LeftyDirect may earn a commission from qualifying purchases through links on this site, at no additional cost to you. Confirm the exact configuration, specifications, price, and availability on the retailer’s site before buying.
     </p>
   </div>
 </section>
@@ -345,7 +343,7 @@
       </div>
     </div>
     <p class="fine-print">
-      LeftyDirect is an independent affiliate marketplace and is not affiliated with, endorsed by, or sponsored by any club manufacturer or retailer named on this site. Catalog last synced <span id="last-updated">—</span>. See our affiliate disclosure above for how this site is funded.
+      LeftyDirect is an independent affiliate marketplace and is not affiliated with, endorsed by, or sponsored by any club manufacturer or retailer named on this site. See our affiliate disclosure above for how this site is funded.
     </p>
   </div>
 </footer>
@@ -361,35 +359,42 @@
     putter: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M26 50 L34 22"/><path d="M34 22 L52 20 L52 30 L34 30 Z"/></svg>',
     set: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 54 L18 14 C 18 10, 24 10, 24 14 L24 30"/><path d="M28 54 L32 12"/><path d="M38 54 L46 16"/><path d="M12 54 L52 54"/></svg>'
   };
-  const CHECK = '<svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 10 L8 14 L16 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
   const CATEGORY_LABEL = {driver:'Driver',iron:'Iron set',hybrid:'Hybrid',wedge:'Wedge',putter:'Putter',set:'Complete set'};
 
-  // ---- fallback demo data, used only if products.json can't be fetched (e.g. opening this file directly) ----
-  const FALLBACK = {
-    generated_at: new Date().toISOString(),
-    products: [
-      {id:'p1',brand:'Callaway',name:'Paradym Ai Smoke Driver',category:'driver',price:449,retailer:'Rock Bottom Golf',affiliate_url:'#demo',specs:{loft:'10.5°',shaft:'Regular graphite'},added_at:'2026-08-20'},
-      {id:'p2',brand:'TaylorMade',name:'Qi10 Max Driver',category:'driver',price:499,retailer:'2nd Swing Golf',affiliate_url:'#demo',specs:{loft:'9°',shaft:'Stiff graphite'},added_at:'2026-08-22'}
-    ]
-  };
-
   let ALL_PRODUCTS = [];
-  let SOURCE_META = {generated_at:null};
+  let catalogStatus = 'loading';
   let state = {cat:'all', q:'', sort:'newest'};
+
+  function escapeHtml(value){
+    return String(value).replace(/[&<>"']/g, c => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[c]);
+  }
+
+  function isHttpsUrl(value){
+    if(typeof value !== 'string') return false;
+    try { return new URL(value).protocol === 'https:'; } catch { return false; }
+  }
+
+  function isListable(p){
+    return p && p.hand === 'left' &&
+      Object.prototype.hasOwnProperty.call(CATEGORY_LABEL, p.category) &&
+      typeof p.brand === 'string' && p.brand.trim() &&
+      typeof p.name === 'string' && p.name.trim() &&
+      typeof p.retailer === 'string' && p.retailer.trim() &&
+      isHttpsUrl(p.affiliate_url);
+  }
 
   function formatSpecs(p){
     const s = p.specs || {};
-    return Object.entries(s).map(([k,v]) => v).join(' · ');
-  }
-
-  function money(n){
-    return '$' + Number(n).toLocaleString('en-US', {maximumFractionDigits:0});
+    return Object.entries(s)
+      .filter(([key, value]) => key !== 'note' && typeof value === 'string')
+      .map(([, value]) => escapeHtml(value)).join(' · ');
   }
 
   function cardArt(p){
-    if(p.image_url){
-      return `<img src="${p.image_url}" alt="${p.brand} ${p.name}" loading="lazy" data-fallback-cat="${p.category}" class="product-photo">`;
+    if(isHttpsUrl(p.image_url)){
+      return `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.brand + ' ' + p.name)}" loading="lazy" data-fallback-cat="${p.category}" class="product-photo">`;
     }
     return ICONS[p.category] || '';
   }
@@ -404,42 +409,48 @@
 
   function render(){
     const grid = document.getElementById('productGrid');
+    const count = document.getElementById('result-count');
+    if(catalogStatus !== 'ready'){
+      count.textContent = catalogStatus === 'loading' ? 'Loading club listings…' : 'Club listings are temporarily unavailable.';
+      grid.innerHTML = catalogStatus === 'loading' ? '' :
+        '<div class="empty-state">We couldn’t load the catalog. Please try again later.</div>';
+      return;
+    }
+
     let items = ALL_PRODUCTS.filter(p => state.cat === 'all' || p.category === state.cat);
     if(state.q.trim()){
-      const q = state.q.toLowerCase();
+      const q = state.q.trim().toLowerCase();
       items = items.filter(p => (p.brand+' '+p.name).toLowerCase().includes(q));
     }
     items.sort((a,b) => {
-      if(state.sort === 'price-asc') return a.price - b.price;
-      if(state.sort === 'price-desc') return b.price - a.price;
-      return new Date(b.added_at) - new Date(a.added_at);
+      if(state.sort === 'brand-asc') return a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name);
+      return (Date.parse(b.added_at) || 0) - (Date.parse(a.added_at) || 0);
     });
 
-    document.getElementById('result-count').textContent =
-      items.length + (items.length === 1 ? ' club found' : ' clubs found') +
+    count.textContent = items.length + (items.length === 1 ? ' club found' : ' clubs found') +
       (state.cat !== 'all' ? ' · ' + CATEGORY_LABEL[state.cat] : '');
 
     if(items.length === 0){
-      grid.innerHTML = '<div class="empty-state">No clubs match that filter yet. Try a different category or clear your search.</div>';
+      grid.innerHTML = ALL_PRODUCTS.length === 0 ?
+        '<div class="empty-state">There are no club listings to show right now.</div>' :
+        '<div class="empty-state">No clubs match that filter yet. Try a different category or clear your search.</div>';
       return;
     }
 
     grid.innerHTML = items.map(p => `
       <article class="card">
         <div class="card-art">
-          <span class="badge">${CHECK} Verified lefty</span>
+          <span class="badge">Listed as left-handed</span>
           ${cardArt(p)}
         </div>
         <div class="card-body">
-          <span class="card-cat">${CATEGORY_LABEL[p.category] || p.category}</span>
-          <h3 class="card-title">${p.brand} ${p.name}</h3>
+          <span class="card-cat">${CATEGORY_LABEL[p.category]}</span>
+          <h3 class="card-title">${escapeHtml(p.brand + ' ' + p.name)}</h3>
           <div class="card-specs">${formatSpecs(p)}</div>
           <div class="card-foot">
-            <div>
-              <span class="price">${money(p.price)}</span>
-              <span class="retailer">at ${p.retailer}</span>
-            </div>
-            <a class="card-buy" href="${p.affiliate_url}" target="_blank" rel="nofollow sponsored noopener">View →</a>
+            <span class="retailer">At ${escapeHtml(p.retailer)} · <strong>Paid link</strong></span>
+            <a class="card-buy" href="${escapeHtml(p.affiliate_url)}" target="_blank" rel="nofollow sponsored noopener"
+              aria-label="${escapeHtml('Check price for ' + p.brand + ' ' + p.name + ' at ' + p.retailer)}">Check price →</a>
           </div>
         </div>
       </article>
@@ -450,11 +461,10 @@
   function updateStats(){
     document.getElementById('stat-count').textContent = ALL_PRODUCTS.length;
     document.getElementById('stat-retailers').textContent = new Set(ALL_PRODUCTS.map(p=>p.retailer)).size;
-    const lu = document.getElementById('last-updated');
-    if(SOURCE_META.generated_at){
-      const d = new Date(SOURCE_META.generated_at);
-      lu.textContent = d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
-    }
+    document.getElementById('amazon-disclosure').hidden = !ALL_PRODUCTS.some(p => {
+      const host = new URL(p.affiliate_url).hostname;
+      return host === 'amzn.to' || host === 'a.co' || host === 'amazon.com' || host.endsWith('.amazon.com');
+    });
   }
 
   function wireControls(){
@@ -477,17 +487,19 @@
     document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; render(); });
   }
 
-  function boot(products, meta){
-    ALL_PRODUCTS = products;
-    SOURCE_META = meta;
-    updateStats();
-    render();
-  }
-
   fetch('./products.json', {cache:'no-store'})
-    .then(r => { if(!r.ok) throw new Error('no feed'); return r.json(); })
-    .then(data => boot(data.products || [], {generated_at:data.generated_at}))
-    .catch(() => boot(FALLBACK.products, {generated_at:FALLBACK.generated_at}));
+    .then(r => { if(!r.ok) throw new Error('Catalog request failed'); return r.json(); })
+    .then(data => {
+      if(!data || !Array.isArray(data.products)) throw new Error('Invalid catalog');
+      ALL_PRODUCTS = data.products.filter(isListable);
+      catalogStatus = 'ready';
+      updateStats();
+      render();
+    })
+    .catch(() => {
+      catalogStatus = 'error';
+      render();
+    });
 
   wireControls();
 })();

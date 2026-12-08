@@ -1,6 +1,27 @@
 {
   "generated_at": null,
   "source": "manual",
-  "note": "Legacy Amazon listings retired. No products are currently listed.",
-  "products": []
+  "note": "Single non-affiliate pilot. Re-verify stock before extending expiry. No retailer price or photo is copied.",
+  "products": [
+    {
+      "id": "2ndswing-D-72545197545",
+      "category": "driver",
+      "name": "G425 Max Driver",
+      "brand": "PING",
+      "hand": "left",
+      "retailer": "2nd Swing",
+      "retailer_url": "https://www.2ndswing.com/golf-clubs/drivers/ping-g425-max-driver/left-handed-stiff-graphite-45dot0in-d-72545197545",
+      "stock_status": "in_stock",
+      "added_at": "2026-12-08",
+      "stock_checked_on": "2026-12-08",
+      "expires_at": "2026-12-09T22:00:00Z",
+      "specs": {
+        "loft": "9°",
+        "shaft": "ALTA CB 55 Black",
+        "flex": "Stiff",
+        "length": "45 in",
+        "condition": "Used · Average (8.0)"
+      }
+    }
+  ]
 }

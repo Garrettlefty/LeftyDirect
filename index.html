@@ -374,12 +374,17 @@
   }
 
   function isListable(p){
+    if(p?.retailer_url !== undefined){
+      const expires = Date.parse(p.expires_at);
+      if(!isHttpsUrl(p.retailer_url) || p.affiliate_url ||
+        p.stock_status !== 'in_stock' || !Number.isFinite(expires) || expires <= Date.now()) return false;
+    }
     return p && p.hand === 'left' &&
       Object.prototype.hasOwnProperty.call(CATEGORY_LABEL, p.category) &&
       typeof p.brand === 'string' && p.brand.trim() &&
       typeof p.name === 'string' && p.name.trim() &&
       typeof p.retailer === 'string' && p.retailer.trim() &&
-      isHttpsUrl(p.affiliate_url);
+      isHttpsUrl(p.retailer_url ?? p.affiliate_url);
   }
 
   function formatSpecs(p){
@@ -445,8 +450,8 @@
           <h3 class="card-title">${escapeHtml(p.brand + ' ' + p.name)}</h3>
           <div class="card-specs">${formatSpecs(p)}</div>
           <div class="card-foot">
-            <span class="retailer">At ${escapeHtml(p.retailer)} · <strong>Paid link</strong></span>
-            <a class="card-buy" href="${escapeHtml(p.affiliate_url)}" target="_blank" rel="nofollow sponsored noopener"
+            <span class="retailer">At ${escapeHtml(p.retailer)} · <strong>${p.retailer_url ? 'Non-affiliate link' : 'Paid link'}</strong></span>
+            <a class="card-buy" href="${escapeHtml(p.retailer_url ?? p.affiliate_url)}" target="_blank" rel="${p.retailer_url ? 'nofollow noopener' : 'nofollow sponsored noopener'}"
               aria-label="${escapeHtml('Check price for ' + p.brand + ' ' + p.name + ' at ' + p.retailer)}">Check price →</a>
           </div>
         </div>
@@ -459,6 +464,7 @@
     document.getElementById('stat-count').textContent = ALL_PRODUCTS.length;
     document.getElementById('stat-retailers').textContent = new Set(ALL_PRODUCTS.map(p=>p.retailer)).size;
     document.getElementById('amazon-disclosure').hidden = !ALL_PRODUCTS.some(p => {
+      if(!p.affiliate_url) return false;
       const host = new URL(p.affiliate_url).hostname;
       return host === 'amzn.to' || host === 'a.co' || host === 'amazon.com' || host.endsWith('.amazon.com');
     });
@@ -489,6 +495,16 @@
     .then(data => {
       if(!data || !Array.isArray(data.products)) throw new Error('Invalid catalog');
       ALL_PRODUCTS = data.products.filter(isListable);
+      for(const p of ALL_PRODUCTS.filter(p => p.retailer_url)){
+        const delay = Date.parse(p.expires_at) - Date.now();
+        if(delay <= 2147483647){
+          setTimeout(() => {
+            ALL_PRODUCTS = ALL_PRODUCTS.filter(isListable);
+            updateStats();
+            render();
+          }, Math.max(0, delay));
+        }
+      }
       catalogStatus = 'ready';
       updateStats();
       render();

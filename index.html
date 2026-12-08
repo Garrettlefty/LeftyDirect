@@ -50,8 +50,8 @@
   }
   .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;gap:20px;}
   .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:680;font-size:1.35rem;letter-spacing:-0.01em;text-decoration:none;color:var(--chalk);white-space:nowrap;}
-  .brand .mark{display:block;width:44px;height:36px;flex:none;object-fit:contain;}
-  @media (max-width:480px){.brand .mark{width:37px;height:30px;}}
+  .brand .mark{display:block;width:36px;height:29px;flex:none;object-fit:contain;transform:translateY(-2px);}
+  @media (max-width:480px){.brand .mark{width:32px;height:26px;transform:translateY(-1px);}}
   .nav-links{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:0.92rem;font-weight:500;flex-wrap:wrap;}
   .nav-links a{text-decoration:none;color:var(--fairway-pale);border-bottom:1px solid transparent;padding-bottom:2px;transition:color .15s,border-color .15s;}
   .nav-links a:hover{color:var(--chalk);border-color:var(--gold);}
@@ -203,7 +203,7 @@
 <header class="site">
   <nav class="nav wrap">
     <a class="brand" href="#top">
-      <img class="mark" src="./assets/lefty-persimmon-mark.svg?v=2" width="44" height="36" alt="">
+      <img class="mark" src="./assets/lefty-persimmon-mark.svg?v=2" width="36" height="29" alt="">
       LeftyDirect
     </a>
     <ul class="nav-links">

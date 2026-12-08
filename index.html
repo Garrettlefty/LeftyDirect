@@ -98,8 +98,10 @@
   .scorecard .lbl{display:block;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--fairway-pale);margin-top:2px;}
 
   .hero-art{position:relative;height:340px;}
-  .stamp{position:absolute;top:6px;right:6px;width:132px;height:132px;}
-  .swing-path{position:absolute;inset:0;}
+  .swing-path{position:absolute;inset:0;width:100%;height:100%;}
+  .hero-motion{position:absolute;right:0;bottom:0;min-height:28px;padding:4px 8px;background:transparent;border:1px solid var(--line-light);border-radius:4px;color:var(--chalk);font:0.69rem var(--mono);cursor:pointer;}
+  .hero-motion:hover{border-color:var(--gold);}
+  .hero-motion:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 
   /* ---------- section shells ---------- */
   section{padding:64px 0;}
@@ -236,27 +238,27 @@
         <div><span class="num">LH</span><span class="lbl">Left-handed focus</span></div>
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <svg class="swing-path" viewBox="0 0 380 340" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M40 280 C 110 300, 160 230, 150 160 C 142 100, 200 60, 300 55" stroke="#B6952F" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>
-        <circle cx="40" cy="280" r="7" fill="#F7F3E8"/>
-        <circle cx="40" cy="280" r="7" stroke="#B4482A" stroke-width="1.5"/>
-        <g transform="translate(292,30)">
-          <line x1="8" y1="0" x2="8" y2="34" stroke="#F7F3E8" stroke-width="2"/>
-          <path d="M8 0 L26 6 L8 12 Z" fill="#B4482A"/>
-        </g>
-      </svg>
-      <svg class="stamp" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+    <div class="hero-art">
+      <svg class="swing-path" viewBox="0 0 380 340" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
         <defs>
           <path id="stampCircle" d="M 70,70 m -52,0 a 52,52 0 1,1 104,0 a 52,52 0 1,1 -104,0"/>
         </defs>
-        <circle cx="70" cy="70" r="64" fill="none" stroke="#B6952F" stroke-width="1" stroke-dasharray="1 5"/>
-        <circle cx="70" cy="70" r="52" fill="none" stroke="#B6952F" stroke-width="1.2"/>
-        <text font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#F7F3E8" letter-spacing="2">
-          <textPath href="#stampCircle" startOffset="2%">BUILT FOR LEFTIES · BUILT FOR LEFTIES ·</textPath>
-        </text>
-        <text x="70" y="78" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="30" fill="#F7F3E8">L</text>
+        <g transform="translate(270,5) scale(.757142857)">
+          <circle cx="70" cy="70" r="64" stroke="#B6952F" stroke-width="1" stroke-dasharray="1 5"/>
+          <circle cx="70" cy="70" r="52" stroke="#B6952F" stroke-width="1.2"/>
+          <text font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#F7F3E8" letter-spacing="2">
+            <textPath href="#stampCircle" startOffset="2%">BUILT FOR LEFTIES · BUILT FOR LEFTIES ·</textPath>
+          </text>
+        </g>
+        <path id="hero-ball-path" d="M40 280 C 110 300, 160 230, 150 160 C 142 100, 221 55, 323 58" stroke="#B6952F" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+        <ellipse cx="323" cy="58" rx="8.7" ry="4.2" fill="#0c1d12" stroke="#B6952F"/>
+        <circle id="hero-ball" cx="40" cy="280" r="7" fill="#F7F3E8" stroke="#B4482A" stroke-width="1.5"/>
+        <g id="hero-flag" transform="translate(323,58)">
+          <line x1="0" y1="0" x2="0" y2="-30" stroke="#F7F3E8" stroke-width="2"/>
+          <path d="M1 -30 L17 -24 L1 -19 Z" fill="#B4482A"/>
+        </g>
       </svg>
+      <button type="button" class="hero-motion" id="hero-motion" hidden>Pause animation</button>
     </div>
   </div>
 </section>
@@ -500,6 +502,59 @@
     });
 
   wireControls();
+})();
+</script>
+<script>
+(() => {
+  const ball = document.getElementById('hero-ball');
+  const flag = document.getElementById('hero-flag');
+  const path = document.getElementById('hero-ball-path');
+  const button = document.getElementById('hero-motion');
+  if (!ball || !flag || !path || !button || !path.getTotalLength || !window.matchMedia) return;
+
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const length = path.getTotalLength();
+  const clamp = n => Math.min(1, Math.max(0, n));
+  const ease = n => { const t = clamp(n); return t * t * (3 - 2 * t); };
+  const rollStart = 3350, rollEnd = 8950, dropEnd = 9400, resetStart = 9950, cycle = 10850;
+  let elapsed = 0, last = null, request = null, paused = false;
+
+  function draw(t) {
+    const progress = clamp((t - rollStart) / (rollEnd - rollStart));
+    const point = path.getPointAtLength(length * ease(progress));
+    const drop = ease((t - rollEnd) / (dropEnd - rollEnd));
+    const reset = clamp((t - resetStart) / (cycle - resetStart));
+    let lift = ease((progress - .78) / .19);
+    let x = point.x, y = point.y + 2.2 * drop, radius = 7 * (1 - drop), opacity = 1 - drop;
+    if (t >= resetStart) {
+      lift = 1 - ease(reset);
+      x = 40; y = 280; radius = 7; opacity = ease((reset - .25) / .75);
+    }
+    ball.setAttribute('cx', x);
+    ball.setAttribute('cy', y);
+    ball.setAttribute('r', radius);
+    ball.setAttribute('opacity', opacity);
+    flag.setAttribute('transform', 'translate(' + (323 + 20 * lift) + ',' + (58 - 12 * lift) + ') rotate(' + (16 * lift) + ')');
+  }
+  function tick(now) {
+    if (last !== null) elapsed = (elapsed + now - last) % cycle;
+    last = now;
+    draw(elapsed);
+    request = window.requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (request !== null) window.cancelAnimationFrame(request);
+    request = null;
+    last = null;
+    button.hidden = motion.matches;
+    button.textContent = paused ? 'Play animation' : 'Pause animation';
+    if (motion.matches) { elapsed = 0; draw(0); }
+    else if (!paused) request = window.requestAnimationFrame(tick);
+  }
+  button.addEventListener('click', () => { paused = !paused; sync(); });
+  if (motion.addEventListener) motion.addEventListener('change', sync);
+  else if (motion.addListener) motion.addListener(sync);
+  sync();
 })();
 </script>
 </body>

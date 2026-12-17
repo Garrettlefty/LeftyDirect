@@ -373,13 +373,17 @@
     try { return new URL(value).protocol === 'https:'; } catch { return false; }
   }
 
-  function isListable(p){
-    if(p?.retailer_url !== undefined){
-      const expires = Date.parse(p.expires_at);
-      if(!isHttpsUrl(p.retailer_url) || p.affiliate_url ||
-        p.stock_status !== 'in_stock' || !Number.isFinite(expires) || expires <= Date.now()) return false;
-    }
-    return p && p.hand === 'left' &&
+  function hasCurrentStock(p, now = Date.now()){
+    return p.stock_status === 'in_stock' &&
+      typeof p.expires_at === 'string' && Date.parse(p.expires_at) > now;
+  }
+
+  function isListable(p, now){
+    if(!p || !hasCurrentStock(p, now)) return false;
+    const hasDirectLink = p.retailer_url !== undefined;
+    const hasPaidLink = p.affiliate_url !== undefined;
+    if(hasDirectLink === hasPaidLink) return false;
+    return p.hand === 'left' &&
       Object.prototype.hasOwnProperty.call(CATEGORY_LABEL, p.category) &&
       typeof p.brand === 'string' && p.brand.trim() &&
       typeof p.name === 'string' && p.name.trim() &&
@@ -419,7 +423,9 @@
       return;
     }
 
-    let items = ALL_PRODUCTS.filter(p => state.cat === 'all' || p.category === state.cat);
+    const now = Date.now();
+    const current = ALL_PRODUCTS.filter(p => hasCurrentStock(p, now));
+    let items = current.filter(p => state.cat === 'all' || p.category === state.cat);
     if(state.q.trim()){
       const q = state.q.trim().toLowerCase();
       items = items.filter(p => (p.brand+' '+p.name).toLowerCase().includes(q));
@@ -433,7 +439,7 @@
       (state.cat !== 'all' ? ' · ' + CATEGORY_LABEL[state.cat] : '');
 
     if(items.length === 0){
-      grid.innerHTML = ALL_PRODUCTS.length === 0 ?
+      grid.innerHTML = current.length === 0 ?
         '<div class="empty-state">There are no club listings to show right now.</div>' :
         '<div class="empty-state">No clubs match that filter yet. Try a different category or clear your search.</div>';
       return;
@@ -490,22 +496,36 @@
     document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; render(); });
   }
 
+  let expiryTimer;
+  function refreshStock(){
+    if(catalogStatus !== 'ready') return;
+    clearTimeout(expiryTimer);
+    const now = Date.now();
+    const count = ALL_PRODUCTS.length;
+    ALL_PRODUCTS = ALL_PRODUCTS.filter(p => hasCurrentStock(p, now));
+    if(ALL_PRODUCTS.length !== count){
+      updateStats();
+      render();
+    }
+    if(ALL_PRODUCTS.length){
+      const nextExpiry = ALL_PRODUCTS.reduce((next, p) => Math.min(next, Date.parse(p.expires_at)), Infinity);
+      expiryTimer = setTimeout(refreshStock, Math.min(nextExpiry - now, 2147483647));
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden) refreshStock();
+  });
+  window.addEventListener('pageshow', refreshStock);
+
   fetch('./products.json', {cache:'no-store'})
     .then(r => { if(!r.ok) throw new Error('Catalog request failed'); return r.json(); })
     .then(data => {
       if(!data || !Array.isArray(data.products)) throw new Error('Invalid catalog');
-      ALL_PRODUCTS = data.products.filter(isListable);
-      for(const p of ALL_PRODUCTS.filter(p => p.retailer_url)){
-        const delay = Date.parse(p.expires_at) - Date.now();
-        if(delay <= 2147483647){
-          setTimeout(() => {
-            ALL_PRODUCTS = ALL_PRODUCTS.filter(isListable);
-            updateStats();
-            render();
-          }, Math.max(0, delay));
-        }
-      }
+      const now = Date.now();
+      ALL_PRODUCTS = data.products.filter(p => isListable(p, now));
       catalogStatus = 'ready';
+      refreshStock();
       updateStats();
       render();
     })

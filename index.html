@@ -513,26 +513,53 @@
     }
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if(!document.hidden) refreshStock();
-  });
-  window.addEventListener('pageshow', refreshStock);
-
-  fetch('./products.json', {cache:'no-store'})
-    .then(r => { if(!r.ok) throw new Error('Catalog request failed'); return r.json(); })
-    .then(data => {
+  // A valid catalog may remove a club before its local expiry. Re-read it on
+  // return, but never let an older request overwrite a more recent snapshot.
+  let catalogRequest = 0;
+  let returnHandled = false;
+  async function loadCatalog(){
+    const request = ++catalogRequest;
+    try {
+      const r = await fetch('./products.json', {cache:'no-store'});
+      if(!r.ok) throw new Error('Catalog request failed');
+      const data = await r.json();
       if(!data || !Array.isArray(data.products)) throw new Error('Invalid catalog');
-      const now = Date.now();
-      ALL_PRODUCTS = data.products.filter(p => isListable(p, now));
+      if(request !== catalogRequest) return;
+      ALL_PRODUCTS = data.products.filter(p => isListable(p, Date.now()));
       catalogStatus = 'ready';
       refreshStock();
       updateStats();
       render();
-    })
-    .catch(() => {
-      catalogStatus = 'error';
-      render();
-    });
+    } catch {
+      if(request !== catalogRequest) return;
+      // A failed refresh leaves only the previously verified, unexpired offers.
+      // Do not reset expiry timestamps, and do not restore removed offers.
+      if(catalogStatus === 'ready') refreshStock();
+      else {
+        catalogStatus = 'error';
+        render();
+      }
+    }
+  }
+
+  function refreshOnReturn(){
+    refreshStock(); // Prune expired offers immediately, even offline.
+    if(document.hidden || returnHandled) return;
+    returnHandled = true;
+    loadCatalog();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden) returnHandled = false;
+    else refreshOnReturn();
+  });
+  window.addEventListener('pagehide', () => { returnHandled = false; });
+  window.addEventListener('pageshow', event => {
+    if(event?.persisted) refreshOnReturn();
+    else refreshStock();
+  });
+
+  loadCatalog();
 
   wireControls();
 })();
